@@ -57,6 +57,13 @@ document.getElementById('f').addEventListener('submit',async e=>{
   const b=document.createElement('p');b.className='big';b.textContent=r;
   out.append(a,b);
 });
+const h=decodeURIComponent(location.hash.slice(1));
+if(h){
+  document.getElementById('code').value=h;
+  document.querySelector('label').hidden=document.getElementById('code').hidden=document.querySelector('button').hidden=true;
+  document.querySelector('.sub').textContent='Este link é só seu.';
+  document.getElementById('f').requestSubmit();
+}
 }
 </script>
 </body></html>
