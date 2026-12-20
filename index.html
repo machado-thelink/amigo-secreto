@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo secreto</title>
+<meta name="claude:search" content="Página de revelação de amigo secreto. Cada participante digita seu código pessoal e vê só quem tirou. Visual natalino em vermelho e verde com um presente grande. Também conhecido como sorteio de amigo oculto.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b3141f,#5c0a10);--card:light-dark(#fff,#1d1012);--ink:light-dark(#1a1a1a,#f5ecec);--g:#0f7a3d;--gold:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:24px 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{width:100%;max-width:440px;text-align:center}
+svg{width:min(220px,60vw);height:auto;display:block;margin:0 auto 8px}
+h1{font:700 40px/1.05 Fraunces,Georgia,serif;color:#fff;margin:0 0 8px}
+.sub{color:#ffe9e9;margin:0 0 24px}
+.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 10px 30px #0004}
+label{display:block;font-weight:600;margin-bottom:8px;text-align:start}
+input{width:100%;font:600 18px Inter,sans-serif;padding:12px 14px;border:2px solid #ccc;border-radius:12px;text-transform:uppercase;background:transparent;color:inherit}
+input:focus{outline:3px solid var(--gold);border-color:var(--g)}
+button{margin-top:12px;width:100%;min-height:48px;font:600 17px Inter,sans-serif;border:0;border-radius:12px;background:var(--g);color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#out{margin-top:18px;min-height:1em}
+.big{font:700 40px/1.1 Fraunces,Georgia,serif;color:var(--g);margin:6px 0}
+.err{color:#b3141f;font-weight:600}
+.note{font-size:13px;color:#ffe0e0;margin-top:16px}
+</style>
+<main>
+<svg viewBox="0 0 200 180" aria-hidden="true"><rect x="30" y="70" width="140" height="100" rx="8" fill="#0f7a3d"/><rect x="20" y="50" width="160" height="30" rx="6" fill="#139048"/><rect x="88" y="50" width="24" height="120" fill="#f2c14e"/><path d="M100 50 C70 10 40 30 70 50 Z M100 50 C130 10 160 30 130 50 Z" fill="#f2c14e"/></svg>
+<h1>Amigo secreto</h1>
+<p class="sub">Digite o código que você recebeu. Só você vai ver quem tirou.</p>
+<form class="card" id="f">
+<label for="code">Seu código</label>
+<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: NOME-AB12">
+<button type="submit">Revelar</button>
+<div id="out" aria-live="polite"></div>
+</form>
+<p class="note">Não mostre esta tela pra ninguém. Depois de ver, apague a mensagem com seu código.</p>
+</main>
+<script>
+{
+const D={"afe07fa62855b5e4": "2d344ad6d13a274be1992d", "0c2457a6b7cb8b80": "cf1a2926d909efd594f632e856", "937f3c6e81c8eae3": "e2b0f16c3ae8079c71bb29bd", "2b969e3f4c155382": "e407cbafbd3d969c8c76192203", "d52f157f65703f1a": "bd16019feafe1c9c7a9832fb", "6700fa41a86c69e0": "3bacb01a342cb33f4dce323520e1147a", "0b512bb2e56fb5aa": "5b5449e9d72a8c3863e2d25a5b", "6c1a47b5ccdc2509": "7fc89ef112bec523a2d030c905fbdb", "ce854959bc7e351b": "b110d3e939907c5e9e225b1ef0", "2bda6f426976fc36": "4f6886e5d9254f8208d547f2", "d9dac7af3252a138": "b6ad9d692c2c4a99eaab9940", "836a2fea51b73c5f": "c2cda00202a38c4dc6d1cacc47faa5a6de0fb6", "03c8d83ec3762e0b": "08cde71b251bf77bf118fd3e", "4d15568393dc2940": "0d12a69a1feb478af0b5b6242045f3"};
+const enc=new TextEncoder(),dec=new TextDecoder();
+const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,'');
+const out=document.getElementById('out');
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();out.textContent='';
+  const c=norm(document.getElementById('code').value);
+  const id=hex(await sha('id|'+c)).slice(0,16);
+  if(!D[id]){const p=document.createElement('p');p.className='err';p.textContent='Código não encontrado. Confira e tente de novo.';out.append(p);return}
+  const k=await sha('amigo|'+c),ct=D[id].match(/../g).map(h=>parseInt(h,16));
+  const [g,r]=dec.decode(new Uint8Array(ct.map((b,i)=>b^k[i]))).split('|');
+  const a=document.createElement('p');a.textContent=g+', você tirou:';
+  const b=document.createElement('p');b.className='big';b.textContent=r;
+  out.append(a,b);
+});
+}
+</script>
+</body></html>
